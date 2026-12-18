@@ -10,3 +10,7 @@ class Couleur(Enum):
             return Couleur.NOIR
         else:
             return Couleur.BLANC
+
+    def rangee_promotion(self) -> int:
+        """La ligne où un pion de cette couleur devient une dame."""
+        return 0 if self is Couleur.BLANC else 7

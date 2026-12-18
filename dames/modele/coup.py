@@ -1,6 +1,5 @@
 from dataclasses import dataclass, field
 
-from dames.modele.couleur import Couleur
 from dames.modele.piece import Dame, Piece, Pion
 from dames.modele.plateau import Plateau
 from dames.modele.position import Position
@@ -14,8 +13,13 @@ class Coup:
     captures: list[Position] = field(default_factory=list)  # pièces adverses prises
 
     # Mémoire pour l'annulation : pas dans le constructeur (init=False)
-    _pieces_capturees: list[Piece] = field(default_factory=list, init=False)
-    _a_ete_promu: bool = field(default=False, init=False)
+    # compare=False : deux coups sont égaux s'ils ont le même chemin et les mêmes captures
+    _pieces_capturees: list[Piece] = field(default_factory=list, init=False, compare=False)
+    _a_ete_promu: bool = field(default=False, init=False, compare=False)
+
+    def copier(self) -> "Coup":
+        """Un nouveau coup identique, sans mémoire d'exécution (utile pour simuler)."""
+        return Coup(list(self.chemin), list(self.captures))
 
     @property
     def depart(self) -> Position:
@@ -36,7 +40,7 @@ class Coup:
         self._pieces_capturees = [plateau.retirer(pos) for pos in self.captures]
 
         # Promotion : un pion qui atteint la dernière rangée devient une dame
-        self._a_ete_promu = isinstance(piece, Pion) and self.arrivee.ligne == _rangee_promotion(piece.couleur)
+        self._a_ete_promu = isinstance(piece, Pion) and self.arrivee.ligne == piece.couleur.rangee_promotion()
         if self._a_ete_promu:
             piece = Dame(piece.couleur)
 
@@ -51,8 +55,3 @@ class Coup:
         # On remet chaque pièce capturée à sa place
         for pos, capturee in zip(self.captures, self._pieces_capturees):
             plateau.placer(pos, capturee)
-
-
-def _rangee_promotion(couleur: Couleur) -> int:
-    """Les blancs sont promus en ligne 0, les noirs en ligne 7."""
-    return 0 if couleur is Couleur.BLANC else 7
