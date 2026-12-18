@@ -10,3 +10,6 @@ wheels/
 .venv
 .idea/
 essai.py
+
+# Sauvegarde locale du jeu
+sauvegarde.json
