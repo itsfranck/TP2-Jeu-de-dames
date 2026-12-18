@@ -1,0 +1,208 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+title Jeu de dames - Diagramme de classes (version finale)
+
+package "modele (aucune dépendance à pygame)" {
+
+  enum Couleur {
+    BLANC
+    NOIR
+    + adversaire(): Couleur
+    + rangee_promotion(): int
+  }
+
+  enum EtatPartie {
+    EN_COURS
+    TERMINEE
+  }
+
+  class Position <<dataclass(frozen)>> {
+    + ligne: int
+    + colonne: int
+    + est_sur_plateau(): bool
+    + decaler(dl: int, dc: int): Position
+  }
+
+  abstract class Piece {
+    # couleur: Couleur
+    + {abstract} directions(): list[tuple[int, int]]
+    + {abstract} symbole(): str
+  }
+
+  class Pion {
+    + directions(): list[tuple[int, int]]
+    + symbole(): str
+  }
+
+  class Dame {
+    + directions(): list[tuple[int, int]]
+    + symbole(): str
+  }
+
+  class Plateau {
+    - cases: dict[Position, Piece]
+    + {static} initial(): Plateau
+    + piece_a(pos: Position): Piece | None
+    + placer(pos: Position, piece: Piece): None
+    + retirer(pos: Position): Piece
+    + pieces_de(couleur: Couleur): list[Position]
+    + copier(): Plateau
+  }
+
+  class Coup <<dataclass>> {
+    + chemin: list[Position]
+    + captures: list[Position]
+    - pieces_capturees: list[Piece]
+    - a_ete_promu: bool
+    + est_prise: bool
+    + copier(): Coup
+    + executer(plateau: Plateau): None
+    + annuler(plateau: Plateau): None
+  }
+
+  class Regles {
+    + coups_legaux(plateau: Plateau, couleur: Couleur): list[Coup]
+    + doit_promouvoir(pos: Position, piece: Piece): bool
+    + est_terminee(plateau: Plateau, couleur: Couleur): bool
+  }
+
+  abstract class Joueur {
+    # nom: str
+    # couleur: Couleur
+    + {abstract} est_humain(): bool
+  }
+
+  class JoueurHumain {
+    + est_humain(): bool
+  }
+
+  class JoueurIA {
+    - strategie: StrategieIA
+    + est_humain(): bool
+    + choisir_coup(plateau: Plateau, coups: list[Coup]): Coup
+  }
+
+  interface StrategieIA <<Callable>> {
+    (plateau: Plateau, coups: list[Coup]) -> Coup
+    ..implémentations : fonctions..
+    ia_facile : coup au hasard
+    ia_moyenne : meilleur score
+  }
+
+  class Partie {
+    - plateau: Plateau
+    - regles: Regles
+    - joueurs: dict[Couleur, Joueur]
+    - tour: Couleur
+    - historique: list[Coup]
+    - observateurs: list[Callable[[], None]]
+    + etat: EtatPartie
+    + gagnant: Couleur | None
+    + nombre_coups: int
+    + peut_annuler: bool
+    + joueur_courant: Joueur
+    + coups_legaux(): list[Coup]
+    + coups_depuis(depart: Position): list[Coup]
+    + jouer(coup: Coup): None
+    + annuler_dernier_coup(): None
+    + annuler_tour_humain(): None
+    + abonner(callback: Callable[[], None]): None
+    - notifier(): None
+  }
+
+  class ConfigurationPartie <<dataclass(frozen)>> {
+    + mode: ModeJeu
+    + niveau: NiveauIA
+  }
+
+  class FabriqueJoueurs {
+    + {static} creer(configuration: ConfigurationPartie): dict[Couleur, Joueur]
+    + {static} creer_partie(configuration, plateau, tour): Partie
+  }
+
+  enum ModeJeu {
+    HUMAIN_CONTRE_HUMAIN
+    HUMAIN_CONTRE_IA
+  }
+
+  enum NiveauIA {
+    FACILE
+    MOYEN
+  }
+
+  class GestionnaireSauvegarde {
+    + sauvegarder(partie: Partie, configuration: ConfigurationPartie, chemin: Path): None
+    + charger(chemin: Path): tuple[Partie, ConfigurationPartie]
+  }
+
+  class DamesError <<Exception>>
+  class CoupInvalideError <<Exception>>
+  class SauvegardeCorrompueError <<Exception>>
+}
+
+package "vue (pygame) - simplifiée" {
+  abstract class Ecran {
+    + {abstract} gerer_evenement(evenement): None
+    + mettre_a_jour(temps_ms: int): None
+    + {abstract} dessiner(surface): None
+  }
+  class EcranMenu
+  class EcranPartie {
+    - selection: Position | None
+    - sur_changement(): None
+  }
+  class EcranFin
+  class Bouton {
+    + texte: str
+    + action: Callable[[], None]
+    + gerer_clic(position): bool
+  }
+  class Application {
+    - ecran: Ecran
+    + changer_ecran(ecran: Ecran): None
+    + executer(premier_ecran: Ecran): None
+    + quitter(): None
+  }
+}
+
+' --- Héritage ---
+Piece <|-- Pion
+Piece <|-- Dame
+Joueur <|-- JoueurHumain
+Joueur <|-- JoueurIA
+DamesError <|-- CoupInvalideError
+DamesError <|-- SauvegardeCorrompueError
+Ecran <|-- EcranMenu
+Ecran <|-- EcranPartie
+Ecran <|-- EcranFin
+
+' --- Composition / agrégation / association ---
+Partie "1" *-- "1" Plateau
+Partie "1" *-- "1" Regles
+Partie "1" o-- "2" Joueur
+Partie "1" *-- "0..*" Coup : historique
+Plateau "1" o-- "0..24" Piece
+Piece --> Couleur
+Joueur --> Couleur
+JoueurIA --> StrategieIA : stratégie
+Partie --> EtatPartie
+
+' --- Dépendances ---
+Regles ..> Coup : crée
+Coup ..> Plateau : modifie
+FabriqueJoueurs ..> Joueur : crée
+FabriqueJoueurs ..> ConfigurationPartie
+FabriqueJoueurs ..> Partie : crée
+ConfigurationPartie --> ModeJeu
+ConfigurationPartie --> NiveauIA
+GestionnaireSauvegarde ..> Partie
+GestionnaireSauvegarde ..> SauvegardeCorrompueError : lève
+Partie ..> CoupInvalideError : lève
+
+' --- La vue observe le modèle (jamais l'inverse) ---
+Application "1" *-- "1" Ecran : état courant
+EcranPartie --> Partie : observe
+Ecran "1" *-- "0..*" Bouton
+@enduml
