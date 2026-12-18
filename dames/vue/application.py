@@ -20,10 +20,11 @@ class Application:
             (c.LARGEUR_FENETRE, c.HAUTEUR_FENETRE)
         )
         self.horloge = pygame.time.Clock()
-        self.police_titre = pygame.font.Font(None, 64)
-        self.police = pygame.font.Font(None, 32)
-        self.police_moyenne = pygame.font.Font(None, 28)
-        self.police_petite = pygame.font.Font(None, 24)
+        self.police_titre = pygame.font.SysFont(c.POLICES, 32, bold=True)
+        self.police_grande = pygame.font.SysFont(c.POLICES, 22, bold=True)
+        self.police = pygame.font.SysFont(c.POLICES, 16)
+        self.police_grasse = pygame.font.SysFont(c.POLICES, 16, bold=True)
+        self.police_petite = pygame.font.SysFont(c.POLICES, 13)
         self._ecran: Ecran | None = None
         self._en_cours = True
 
