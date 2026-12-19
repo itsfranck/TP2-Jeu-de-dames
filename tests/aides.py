@@ -1,3 +1,7 @@
+# Nom : Franck Junior
+# Numéro d'étudiant : 2544779
+# GitHub : itsfranck
+
 """Outils communs aux tests : construire un plateau à partir d'un dessin."""
 
 from dames.modele.couleur import Couleur
@@ -24,5 +28,7 @@ def plateau_depuis(dessin: str) -> Plateau:
         for colonne, symbole in enumerate(symboles):
             if symbole != ".":
                 modele = _SYMBOLES[symbole]
-                plateau.placer(Position(ligne, colonne), type(modele)(modele.couleur))
+                plateau.placer(
+                    Position(ligne, colonne), type(modele)(modele.couleur)
+                )
     return plateau

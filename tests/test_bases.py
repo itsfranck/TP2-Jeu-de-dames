@@ -1,4 +1,8 @@
-"""Tests des briques de base du modèle : Couleur, Position, pièces et Plateau."""
+# Nom : Franck Junior
+# Numéro d'étudiant : 2544779
+# GitHub : itsfranck
+
+"""Tests des briques de base : Couleur, Position, pièces et Plateau."""
 
 import pytest
 
