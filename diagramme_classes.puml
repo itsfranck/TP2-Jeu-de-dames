@@ -28,16 +28,19 @@ package "modele (aucune dépendance à pygame)" {
   abstract class Piece {
     # couleur: Couleur
     + {abstract} directions(): list[tuple[int, int]]
+    + {abstract} portee(): int
     + {abstract} symbole(): str
   }
 
   class Pion {
     + directions(): list[tuple[int, int]]
+    + portee(): int
     + symbole(): str
   }
 
   class Dame {
     + directions(): list[tuple[int, int]]
+    + portee(): int
     + symbole(): str
   }
 
