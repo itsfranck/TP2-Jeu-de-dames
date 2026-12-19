@@ -1,16 +1,17 @@
-# This is a sample Python script.
+# Nom : Franck Junior
+# Numéro d'étudiant : 2544779
+# GitHub : itsfranck
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+"""Point d'entrée du jeu de dames : uv run main.py"""
+
+from dames.vue.application import Application
+from dames.vue.ecrans.menu import EcranMenu
 
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+def main() -> None:
+    application = Application()
+    application.executer(EcranMenu(application))
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+if __name__ == "__main__":
+    main()
