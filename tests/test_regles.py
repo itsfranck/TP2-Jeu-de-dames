@@ -36,7 +36,7 @@ def test_pion_ne_recule_pas() -> None:
     assert arrivees == {Position(3, 2), Position(3, 4)}
 
 
-def test_dame_peut_reculer() -> None:
+def test_dame_volante_glisse_sur_toute_la_diagonale() -> None:
     plateau = plateau_depuis("""
         . . . . . . . .
         . . . . . . . .
@@ -47,7 +47,99 @@ def test_dame_peut_reculer() -> None:
         . . . . . . . .
         . . . . . . . .
     """)
-    assert len(regles.coups_legaux(plateau, Couleur.BLANC)) == 4
+    # 3 + 4 + 3 + 3 cases libres sur les quatre diagonales
+    assert len(regles.coups_legaux(plateau, Couleur.BLANC)) == 13
+
+
+def test_dame_s_arrete_devant_sa_propre_piece() -> None:
+    plateau = plateau_depuis("""
+        . . . . . . . .
+        . . . . . . . .
+        . . . . . . . .
+        . . . . . . . .
+        . . . . . . . .
+        . . . . . . . .
+        . . . . . . . .
+        B . . . b . . .
+    """)
+    arrivees = {
+        coup.arrivee
+        for coup in regles.coups_legaux(plateau, Couleur.BLANC)
+        if coup.depart == Position(7, 0)
+    }
+    assert Position(1, 6) in arrivees
+    assert Position(0, 7) in arrivees
+
+
+def test_dame_prend_de_loin_et_choisit_sa_case_d_arrivee() -> None:
+    # La dame en (7,0) prend le pion noir en (4,3) et peut atterrir
+    # en (3,4), (2,5), (1,6) ou (0,7).
+    plateau = plateau_depuis("""
+        . . . . . . . .
+        . . . . . . . .
+        . . . . . . . .
+        . . . . . . . .
+        . . . n . . . .
+        . . . . . . . .
+        . . . . . . . .
+        B . . . . . . .
+    """)
+    coups = regles.coups_legaux(plateau, Couleur.BLANC)
+    assert all(coup.captures == [Position(4, 3)] for coup in coups)
+    assert {coup.arrivee for coup in coups} == {
+        Position(3, 4),
+        Position(2, 5),
+        Position(1, 6),
+        Position(0, 7),
+    }
+
+
+def test_dame_ne_saute_pas_deux_pieces_collees() -> None:
+    plateau = plateau_depuis("""
+        . . . . . . . .
+        . . . . . . . .
+        . . . . . . . .
+        . . . . n . . .
+        . . . n . . . .
+        . . . . . . . .
+        . . . . . . . .
+        B . . . . . . .
+    """)
+    coups = regles.coups_legaux(plateau, Couleur.BLANC)
+    assert all(not coup.est_prise for coup in coups)
+
+
+def test_dame_prise_multiple_a_distance() -> None:
+    # La dame prend (5,2), atterrit plus loin sur la diagonale, puis
+    # continue en prenant (2,5) : les deux prises se font dans le même coup.
+    plateau = plateau_depuis("""
+        . . . . . . . .
+        . . . . . . . .
+        . . . . . n . .
+        . . . . . . . .
+        . . . . . . . .
+        . . n . . . . .
+        . . . . . . . .
+        B . . . . . . .
+    """)
+    coups = regles.coups_legaux(plateau, Couleur.BLANC)
+    assert coups
+    assert all(len(coup.captures) == 2 for coup in coups)
+
+
+def test_pion_ne_prend_pas_de_loin() -> None:
+    plateau = plateau_depuis("""
+        . . . . . . . .
+        . . . . . . . .
+        . . . . . . . .
+        . . n . . . . .
+        . . . . . . . .
+        . . . . b . . .
+        . . . . . . . .
+        . . . . . . . .
+    """)
+    coups = regles.coups_legaux(plateau, Couleur.BLANC)
+    assert all(not coup.est_prise for coup in coups)
 
 
 def test_prise_obligatoire() -> None:
