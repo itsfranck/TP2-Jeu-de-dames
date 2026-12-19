@@ -22,8 +22,8 @@ from dames.modele.position import Position
 
 VERSION_FORMAT = 1
 
-# Pour recréer une pièce à partir de son symbole : un dictionnaire de fonctions
-# (lambdas)
+# Pour recréer une pièce à partir de son symbole : un dictionnaire de
+# fonctions (lambdas), comme la « table de symboles » vue en cours.
 _CREER_PIECE: dict[str, Callable[[], Piece]] = {
     "b": lambda: Pion(Couleur.BLANC),
     "n": lambda: Pion(Couleur.NOIR),
@@ -43,37 +43,38 @@ class GestionnaireSauvegarde:
     def sauvegarder(
         self, partie: Partie, configuration: ConfigurationPartie, chemin: Path
     ) -> None:
+        pieces: list[dict[str, Any]] = []
+        for couleur in Couleur:
+            for pos in partie.plateau.pieces_de(couleur):
+                piece = partie.plateau.piece_a(pos)
+                if piece is not None:
+                    pieces.append(
+                        {
+                            "ligne": pos.ligne,
+                            "colonne": pos.colonne,
+                            "symbole": piece.symbole(),
+                        }
+                    )
         donnees: dict[str, Any] = {
             "version": VERSION_FORMAT,
             "mode": configuration.mode.name,
             "niveau": configuration.niveau.name,
             "tour": partie.tour.name,
-            "pieces": [
-                {
-                    "ligne": pos.ligne,
-                    "colonne": pos.colonne,
-                    "symbole": piece.symbole(),
-                }
-                for couleur in Couleur
-                for pos in partie.plateau.pieces_de(couleur)
-                if (piece := partie.plateau.piece_a(pos)) is not None
-            ],
+            "pieces": pieces,
         }
-        chemin.write_text(
-            json.dumps(donnees, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
+        with open(chemin, "w", encoding="utf-8") as fichier:
+            json.dump(donnees, fichier, indent=4, ensure_ascii=False)
 
     def charger(self, chemin: Path) -> tuple[Partie, ConfigurationPartie]:
         try:
-            donnees = json.loads(chemin.read_text(encoding="utf-8"))
-        except FileNotFoundError as erreur:
+            with open(chemin, "r", encoding="utf-8") as fichier:
+                donnees = json.load(fichier)
+        except FileNotFoundError:
             raise SauvegardeCorrompueError(
                 f"Aucune sauvegarde trouvée ({chemin.name})"
-            ) from erreur
+            )
         except (OSError, json.JSONDecodeError) as erreur:
-            raise SauvegardeCorrompueError(
-                f"Fichier illisible : {erreur}"
-            ) from erreur
+            raise SauvegardeCorrompueError(f"Fichier illisible : {erreur}")
 
         try:
             if donnees["version"] != VERSION_FORMAT:
@@ -86,13 +87,10 @@ class GestionnaireSauvegarde:
             tour = Couleur[donnees["tour"]]
             plateau = self._lire_plateau(donnees["pieces"])
         except (KeyError, TypeError, ValueError) as erreur:
-            raise SauvegardeCorrompueError(
-                f"Sauvegarde mal formée : {erreur}"
-            ) from erreur
+            raise SauvegardeCorrompueError(f"Sauvegarde mal formée : {erreur}")
 
-        return FabriqueJoueurs.creer_partie(
-            configuration, plateau, tour
-        ), configuration
+        partie = FabriqueJoueurs.creer_partie(configuration, plateau, tour)
+        return partie, configuration
 
     @staticmethod
     def _lire_plateau(pieces: list[dict[str, Any]]) -> Plateau:

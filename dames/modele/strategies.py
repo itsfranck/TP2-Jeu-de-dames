@@ -4,17 +4,16 @@
 
 import random
 from collections.abc import Callable
+from typing import TypeAlias
 
 from dames.modele.coup import Coup
 from dames.modele.piece import Dame, Pion
 from dames.modele.plateau import Plateau
 from dames.modele.regles import Regles
 
-# Une stratégie d'IA : reçoit le plateau et les coups permis, retourne le coup
-# choisi.
-# Patron Stratégie « à la Python » : une simple fonction, pas une hiérarchie de
-# classes.
-StrategieIA = Callable[[Plateau, list[Coup]], Coup]
+# Une stratégie d'IA reçoit le plateau et les coups permis, et retourne le
+# coup choisi. Patron Stratégie « à la Python » : une simple fonction.
+StrategieIA: TypeAlias = Callable[[Plateau, list[Coup]], Coup]
 
 _regles = Regles()
 
@@ -25,26 +24,25 @@ def ia_facile(plateau: Plateau, coups: list[Coup]) -> Coup:
 
 
 def ia_moyenne(plateau: Plateau, coups: list[Coup]) -> Coup:
-    """Choisit le coup qui a le meilleur score (au hasard entre les coups ex
-    aequo).
-    """
-    return max(
-        coups, key=lambda coup: (_score(plateau, coup), random.random())
-    )
+    """Choisit un des coups qui ont le meilleur score."""
+    scores = [_score(plateau, coup) for coup in coups]
+    meilleur = max(scores)
+    meilleurs_coups = [
+        coup for i, coup in enumerate(coups) if scores[i] == meilleur
+    ]
+    return random.choice(meilleurs_coups)
 
 
 def _score(plateau: Plateau, coup: Coup) -> int:
-    """Plus un coup capture de pièces, mieux c'est; une promotion vaut aussi
-    des points.
-    On perd des points si la pièce peut être prise juste après."""
+    """Score d'un coup : +10 par pièce prise, +5 pour une promotion,
+    -8 si la pièce peut être prise juste après."""
     piece = plateau.piece_a(coup.depart)
     if piece is None:
         return 0
 
     score = 10 * len(coup.captures)
 
-    # On simule le coup sur une COPIE du plateau : le vrai plateau ne change
-    # pas.
+    # On simule le coup sur une COPIE : le vrai plateau ne change pas.
     simulation = plateau.copier()
     coup.copier().executer(simulation)
 

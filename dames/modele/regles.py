@@ -2,13 +2,15 @@
 # Numéro d'étudiant : 2544779
 # GitHub : itsfranck
 
+from typing import TypeAlias
+
 from dames.modele.couleur import Couleur
 from dames.modele.coup import Coup
 from dames.modele.piece import Piece, Pion
 from dames.modele.plateau import Plateau
 from dames.modele.position import Position
 
-Direction = tuple[int, int]
+Direction: TypeAlias = tuple[int, int]  # (d_ligne, d_colonne)
 
 
 class Regles:
@@ -47,10 +49,10 @@ class Regles:
         if piece is None:
             return []
         coups: list[Coup] = []
-        for direction in piece.directions():
+        for d_ligne, d_colonne in piece.directions():
             arrivee = depart
             for _ in range(piece.portee()):
-                arrivee = arrivee.decaler(*direction)
+                arrivee = arrivee.decaler(d_ligne, d_colonne)
                 if not self._case_libre(plateau, arrivee, depart):
                     break  # bord du plateau ou case occupée
                 coups.append(Coup([depart, arrivee]))
@@ -109,12 +111,13 @@ class Regles:
         3. Chaque case libre juste derrière elle est une arrivée possible
            (une seule pour un pion, toutes les suivantes pour une dame).
         """
-        milieu = position.decaler(*direction)
+        d_ligne, d_colonne = direction
+        milieu = position.decaler(d_ligne, d_colonne)
         distance = 1
         while distance < piece.portee() and self._case_libre(
             plateau, milieu, depart
         ):
-            milieu = milieu.decaler(*direction)
+            milieu = milieu.decaler(d_ligne, d_colonne)
             distance += 1
 
         adverse = plateau.piece_a(milieu) if milieu.est_sur_plateau() else None
@@ -127,12 +130,12 @@ class Regles:
             return []
 
         sauts: list[tuple[Position, Position]] = []
-        arrivee = milieu.decaler(*direction)
+        arrivee = milieu.decaler(d_ligne, d_colonne)
         for _ in range(piece.portee()):
             if not self._case_libre(plateau, arrivee, depart):
                 break
             sauts.append((milieu, arrivee))
-            arrivee = arrivee.decaler(*direction)
+            arrivee = arrivee.decaler(d_ligne, d_colonne)
         return sauts
 
     @staticmethod

@@ -14,22 +14,15 @@ class Coup:
     """Un coup (patron Commande) : il sait se jouer et s'annuler."""
 
     chemin: list[Position]  # départ, ..., arrivée
-    captures: list[Position] = field(
-        default_factory=list
-    )  # pièces adverses prises
+    # pièces adverses prises
+    captures: list[Position] = field(default_factory=list)
 
     # Mémoire pour l'annulation : pas dans le constructeur (init=False)
-    # compare=False : deux coups sont égaux s'ils ont le même chemin et les
-    # mêmes captures
-    _pieces_capturees: list[Piece] = field(
-        default_factory=list, init=False, compare=False
-    )
-    _a_ete_promu: bool = field(default=False, init=False, compare=False)
+    _pieces_capturees: list[Piece] = field(default_factory=list, init=False)
+    _a_ete_promu: bool = field(default=False, init=False)
 
     def copier(self) -> "Coup":
-        """Un nouveau coup identique, sans mémoire d'exécution (utile pour
-        simuler).
-        """
+        """Un nouveau coup identique, sans mémoire (pour simuler)."""
         return Coup(list(self.chemin), list(self.captures))
 
     @property
@@ -69,5 +62,5 @@ class Coup:
         plateau.placer(self.depart, piece)
 
         # On remet chaque pièce capturée à sa place
-        for pos, capturee in zip(self.captures, self._pieces_capturees):
-            plateau.placer(pos, capturee)
+        for i, pos in enumerate(self.captures):
+            plateau.placer(pos, self._pieces_capturees[i])

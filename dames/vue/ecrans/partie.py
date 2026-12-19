@@ -37,7 +37,7 @@ class EcranPartie(Ecran):
         configuration: ConfigurationPartie,
         partie: Partie | None = None,
     ) -> None:
-        super().__init__(application)
+        self.application = application
         self._configuration = configuration
         self._partie = (
             partie

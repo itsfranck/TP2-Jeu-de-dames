@@ -37,6 +37,12 @@ def test_sauvegarder_puis_charger(tmp_path: Path) -> None:
     assert configuration_chargee == configuration
 
 
+def ecrire_fichier(chemin: Path, contenu: str) -> None:
+    """Écrit un fichier texte de test (avec open, comme vu en cours)."""
+    with open(chemin, "w", encoding="utf-8") as fichier:
+        fichier.write(contenu)
+
+
 def test_fichier_absent(tmp_path: Path) -> None:
     with pytest.raises(SauvegardeCorrompueError):
         gestionnaire.charger(tmp_path / "inexistant.json")
@@ -44,27 +50,25 @@ def test_fichier_absent(tmp_path: Path) -> None:
 
 def test_json_invalide(tmp_path: Path) -> None:
     fichier = tmp_path / "partie.json"
-    fichier.write_text("{ pas du json", encoding="utf-8")
+    ecrire_fichier(fichier, "{ pas du json")
     with pytest.raises(SauvegardeCorrompueError):
         gestionnaire.charger(fichier)
 
 
 def test_champ_manquant(tmp_path: Path) -> None:
     fichier = tmp_path / "partie.json"
-    fichier.write_text(
-        '{"version": 1, "mode": "HUMAIN_CONTRE_IA"}', encoding="utf-8"
-    )
+    ecrire_fichier(fichier, '{"version": 1, "mode": "HUMAIN_CONTRE_IA"}')
     with pytest.raises(SauvegardeCorrompueError):
         gestionnaire.charger(fichier)
 
 
 def test_symbole_inconnu(tmp_path: Path) -> None:
     fichier = tmp_path / "partie.json"
-    fichier.write_text(
+    ecrire_fichier(
+        fichier,
         '{"version": 1, "mode": "HUMAIN_CONTRE_IA", "niveau": "FACILE",'
         ' "tour": "BLANC",'
         ' "pieces": [{"ligne": 5, "colonne": 0, "symbole": "x"}]}',
-        encoding="utf-8",
     )
     with pytest.raises(SauvegardeCorrompueError):
         gestionnaire.charger(fichier)

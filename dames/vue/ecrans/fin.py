@@ -5,6 +5,7 @@
 """Écran de fin de partie : la partie assombrie et une fenêtre de résultat."""
 
 from collections.abc import Callable
+from typing import TypeAlias
 
 import pygame
 
@@ -17,7 +18,7 @@ from dames.vue.dessin import assombrir
 from dames.vue.ecran import Ecran
 from dames.vue.widgets import Bouton, StyleBouton
 
-DessinFond = Callable[[pygame.Surface], None]
+DessinFond: TypeAlias = Callable[[pygame.Surface], None]
 
 
 class EcranFin(Ecran):
@@ -28,7 +29,7 @@ class EcranFin(Ecran):
         partie: Partie,
         dessiner_fond: DessinFond,
     ) -> None:
-        super().__init__(application)
+        self.application = application
         self._configuration = configuration
         self._partie = partie
         # Fonction qui redessine la partie terminée derrière la fenêtre

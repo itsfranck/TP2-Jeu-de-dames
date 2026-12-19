@@ -4,7 +4,6 @@
 
 """Écran du menu principal : choix du mode et du niveau."""
 
-from functools import partial
 from pathlib import Path
 
 import pygame
@@ -32,30 +31,45 @@ class EcranMenu(Ecran):
         application: Application,
         configuration: ConfigurationPartie | None = None,
     ) -> None:
-        super().__init__(application)
+        self.application = application
         configuration = configuration or ConfigurationPartie()
         self._mode = configuration.mode
         self._niveau = configuration.niveau
         self._message = ""
 
         droite = GAUCHE + LARGEUR - DEMI
-        self._boutons_mode = {
+        self._zones_mode = {
             ModeJeu.HUMAIN_CONTRE_HUMAIN: pygame.Rect(GAUCHE, 188, DEMI, 56),
             ModeJeu.HUMAIN_CONTRE_IA: pygame.Rect(droite, 188, DEMI, 56),
         }
-        self._boutons_niveau = {
+        self._zones_niveau = {
             NiveauIA.FACILE: pygame.Rect(GAUCHE, 324, DEMI, 48),
             NiveauIA.MOYEN: pygame.Rect(droite, 324, DEMI, 48),
         }
+        # Chaque bouton reçoit une lambda : la fonction à appeler au clic
         self._bouton_mode = {
-            mode: Bouton(rect, mode.value, partial(self._choisir_mode, mode))
-            for mode, rect in self._boutons_mode.items()
+            ModeJeu.HUMAIN_CONTRE_HUMAIN: Bouton(
+                self._zones_mode[ModeJeu.HUMAIN_CONTRE_HUMAIN],
+                ModeJeu.HUMAIN_CONTRE_HUMAIN.value,
+                lambda: self._choisir_mode(ModeJeu.HUMAIN_CONTRE_HUMAIN),
+            ),
+            ModeJeu.HUMAIN_CONTRE_IA: Bouton(
+                self._zones_mode[ModeJeu.HUMAIN_CONTRE_IA],
+                ModeJeu.HUMAIN_CONTRE_IA.value,
+                lambda: self._choisir_mode(ModeJeu.HUMAIN_CONTRE_IA),
+            ),
         }
         self._bouton_niveau = {
-            niveau: Bouton(
-                rect, niveau.value, partial(self._choisir_niveau, niveau)
-            )
-            for niveau, rect in self._boutons_niveau.items()
+            NiveauIA.FACILE: Bouton(
+                self._zones_niveau[NiveauIA.FACILE],
+                NiveauIA.FACILE.value,
+                lambda: self._choisir_niveau(NiveauIA.FACILE),
+            ),
+            NiveauIA.MOYEN: Bouton(
+                self._zones_niveau[NiveauIA.MOYEN],
+                NiveauIA.MOYEN.value,
+                lambda: self._choisir_niveau(NiveauIA.MOYEN),
+            ),
         }
         self._bouton_jouer = Bouton(
             pygame.Rect(GAUCHE, 446, LARGEUR, 60),
@@ -80,13 +94,11 @@ class EcranMenu(Ecran):
         return ConfigurationPartie(self._mode, self._niveau)
 
     def _tous_les_boutons(self) -> list[Bouton]:
-        return [
-            *self._bouton_mode.values(),
-            *self._bouton_niveau.values(),
-            self._bouton_jouer,
-            self._bouton_charger,
-            self._bouton_quitter,
-        ]
+        return (
+            list(self._bouton_mode.values())
+            + list(self._bouton_niveau.values())
+            + [self._bouton_jouer, self._bouton_charger, self._bouton_quitter]
+        )
 
     def _choisir_mode(self, mode: ModeJeu) -> None:
         self._mode = mode

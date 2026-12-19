@@ -4,6 +4,8 @@
 
 """Dimensions, couleurs et polices de l'interface (thème des maquettes)."""
 
+from typing import TypeAlias
+
 LARGEUR_FENETRE = 800
 HAUTEUR_FENETRE = 640
 TAILLE_CASE = 80  # plateau de 8 x 80 = 640 pixels
@@ -14,7 +16,7 @@ DELAI_IA_MS = 600  # pause avant que l'IA joue, pour qu'on voie son coup
 # Polices essayées dans l'ordre (Inter comme dans les maquettes Figma).
 POLICES = "inter,segoeui,helveticaneue,arial"
 
-Rgb = tuple[int, int, int]
+Rgb: TypeAlias = tuple[int, int, int]  # (rouge, vert, bleu)
 
 FOND: Rgb = (244, 244, 244)
 TEXTE: Rgb = (34, 34, 34)
